@@ -4,6 +4,14 @@ import HashMap from "../src/dsa/HashMap.js";
 import Stack from "../src/dsa/Stack.js";
 import HashMapVisualizer from "../src/js/hashmap-visualizer.js";
 import StackVisualizer from "../src/js/stack-visualizer.js";
+import WorkspaceManager from "../src/js/workspace.js";
+import TabManager from "../src/js/tab-manager.js";
+import { normalizeUrl } from "../src/js/duplicate-detector.js";
+
+function createIdFactory() {
+  let count = 0;
+  return (prefix) => `${prefix}-${++count}`;
+}
 
 test("HashMap visualizer inserts, searches, and deletes through the actual HashMap", () => {
   const visualizer = new HashMapVisualizer(4);
@@ -47,4 +55,34 @@ test("Stack visualizer handles empty operations and clears the real Stack", () =
   visualizer.push("tab");
   assert.equal(visualizer.reset().state.isEmpty, true);
   assert.equal(visualizer.stack.isEmpty(), true);
+});
+
+test("live application structures expose the duplicate index and recently closed Stack state", () => {
+  const workspaces = new WorkspaceManager({ idFactory: createIdFactory() });
+  const tabs = new TabManager(workspaces, { idFactory: createIdFactory() });
+  const study = workspaces.createWorkspace("Study");
+  const google = tabs.addTab({ title: "Google", url: "https://google.com" });
+  const github = tabs.addTab({ title: "GitHub", url: "https://github.com" });
+  const personal = workspaces.createWorkspace("Personal");
+  workspaces.setActiveWorkspace(personal.id);
+  const secondGoogle = tabs.addTab({ title: "Google again", url: "https://google.com/" });
+
+  const normalizedGoogle = normalizeUrl(google.url);
+  const googleBucket = tabs.duplicateDetector.urlIndex
+    .getBucketSnapshot()
+    .find((bucket) => bucket.entries.some((entry) => entry.key === normalizedGoogle));
+  const googleEntry = googleBucket.entries.find((entry) => entry.key === normalizedGoogle);
+  assert.equal(googleEntry.value.length, 2);
+  assert.deepEqual(googleEntry.value.map((match) => match.workspace.name), ["Study", "Personal"]);
+
+  workspaces.setActiveWorkspace(study.id);
+  tabs.closeTab(github.id);
+  workspaces.setActiveWorkspace(personal.id);
+  tabs.closeTab(secondGoogle.id);
+  assert.equal(tabs.recentlyClosedManager.peekLatest().tab.id, secondGoogle.id);
+  assert.deepEqual(tabs.recentlyClosedManager.getEntries().map((entry) => entry.tab.id), [secondGoogle.id, github.id]);
+
+  tabs.restoreRecentlyClosedTab(undefined, { allowDuplicate: true });
+  assert.equal(tabs.recentlyClosedManager.peekLatest().tab.id, github.id);
+  assert.equal(tabs.getDuplicateMatches(normalizedGoogle).length, 2);
 });

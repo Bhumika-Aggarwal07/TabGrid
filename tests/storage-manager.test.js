@@ -92,10 +92,22 @@ test("handles incompatible storage versions safely", () => {
   assert.equal(new StorageManager(storage).restore().status, "incompatible");
 });
 
-test("rejects incomplete saved data and safely falls back from an invalid active workspace reference", () => {
+test("recovers valid records while discarding incomplete workspaces and repairing an invalid active workspace reference", () => {
   const invalidStorage = new MemoryStorage();
-  invalidStorage.setItem(STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, workspaces: [{ id: "missing-fields" }], recentlyClosed: [], activeWorkspaceId: null }));
-  assert.equal(new StorageManager(invalidStorage).restore().status, "invalid");
+  invalidStorage.setItem(STORAGE_KEY, JSON.stringify({
+    version: STORAGE_VERSION,
+    workspaces: [
+      { name: "Missing ID", createdAt: "2026-01-01T00:00:00.000Z", activeTabId: null, tabs: [] },
+      { id: "valid-workspace", name: "Recovered", createdAt: "2026-01-01T00:00:00.000Z", activeTabId: null, tabs: [] }
+    ],
+    recentlyClosed: [],
+    activeWorkspaceId: "does-not-exist"
+  }));
+  const recovered = new StorageManager(invalidStorage).restore();
+  assert.equal(recovered.status, "restored");
+  assert.equal(recovered.workspaceManager.size(), 1);
+  assert.equal(recovered.workspaceManager.activeWorkspaceId, "valid-workspace");
+  assert.equal(recovered.recovery.discardedWorkspaces, 1);
 
   const storage = new MemoryStorage();
   const manager = new StorageManager(storage);
@@ -108,6 +120,66 @@ test("rejects incomplete saved data and safely falls back from an invalid active
   const restored = manager.restore();
   assert.equal(restored.status, "restored");
   assert.equal(restored.workspaceManager.activeWorkspaceId, original.first.id);
+});
+
+test("restores valid HTTP and HTTPS tabs while rejecting unsafe and malformed URLs", () => {
+  const storage = new MemoryStorage();
+  storage.setItem(STORAGE_KEY, JSON.stringify({
+    version: STORAGE_VERSION,
+    activeWorkspaceId: "workspace-1",
+    workspaces: [{
+      id: "workspace-1",
+      name: "Safe tabs",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      activeTabId: "tab-http",
+      tabs: [
+        { id: "tab-http", title: "HTTP", url: "http://example.com", createdAt: "2026-01-01T00:00:00.000Z" },
+        { id: "tab-https", title: "HTTPS", url: "https://example.com/docs", createdAt: "2026-01-01T00:00:00.000Z" },
+        { id: "tab-script", title: "Script", url: "javascript:alert(1)", createdAt: "2026-01-01T00:00:00.000Z" },
+        { id: "tab-data", title: "Data", url: "data:text/plain,unsafe", createdAt: "2026-01-01T00:00:00.000Z" },
+        { id: "tab-invalid", title: "Invalid", url: "not-a-url", createdAt: "2026-01-01T00:00:00.000Z" }
+      ]
+    }],
+    recentlyClosed: []
+  }));
+
+  const restored = new StorageManager(storage).restore();
+  const tabs = restored.workspaceManager.getActiveWorkspace().tabs;
+  assert.equal(restored.status, "restored");
+  assert.deepEqual(tabs.map((tab) => tab.id), ["tab-http", "tab-https"]);
+  assert.equal(tabs[0].url, "http://example.com/");
+  assert.equal(restored.recovery.discardedTabs, 3);
+});
+
+test("discards invalid tab records and malformed recently closed entries without losing valid state", () => {
+  const storage = new MemoryStorage();
+  storage.setItem(STORAGE_KEY, JSON.stringify({
+    version: STORAGE_VERSION,
+    activeWorkspaceId: "workspace-1",
+    workspaces: [{
+      id: "workspace-1",
+      name: "Project",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      activeTabId: "missing-tab",
+      tabs: [
+        { id: "tab-valid", title: "Valid", url: "https://example.com", createdAt: "2026-01-01T00:00:00.000Z" },
+        { id: "", title: "Missing ID", url: "https://example.com/missing", createdAt: "2026-01-01T00:00:00.000Z" },
+        { id: "tab-invalid-date", title: "Bad date", url: "https://example.com/date", createdAt: "not-a-date" }
+      ]
+    }],
+    recentlyClosed: [
+      { tab: { id: "tab-closed", title: "Closed", url: "https://example.com/closed", createdAt: "2026-01-01T00:00:00.000Z" }, originalWorkspaceId: "workspace-1", originalWorkspaceName: "Project", closedAt: "2026-01-02T00:00:00.000Z" },
+      { tab: { id: "tab-invalid-closed", title: "Closed", url: "file:///private", createdAt: "2026-01-01T00:00:00.000Z" }, originalWorkspaceId: "workspace-1", originalWorkspaceName: "Project", closedAt: "2026-01-02T00:00:00.000Z" }
+    ]
+  }));
+
+  const restored = new StorageManager(storage).restore();
+  const workspace = restored.workspaceManager.getActiveWorkspace();
+  assert.equal(workspace.tabs.length, 1);
+  assert.equal(workspace.activeTabId, null);
+  assert.equal(restored.tabManager.getRecentlyClosedCount(), 1);
+  assert.equal(restored.recovery.discardedTabs, 2);
+  assert.equal(restored.recovery.discardedRecentlyClosed, 1);
 });
 
 test("handles unavailable storage and storage write errors", () => {

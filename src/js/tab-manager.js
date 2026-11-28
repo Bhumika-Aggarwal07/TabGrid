@@ -48,6 +48,8 @@ export class TabManager {
     this.idFactory = idFactory;
     this.duplicateDetector = duplicateDetector;
     this.recentlyClosedManager = recentlyClosedManager;
+    // During construction, workspaces may already have been hydrated from
+    // localStorage. Build the index once; normal operations update it in place.
     this.syncDuplicateIndex();
   }
 
@@ -56,8 +58,6 @@ export class TabManager {
   }
 
   getDuplicateMatches(url) {
-    // Rebuild first so a workspace removed outside this module cannot leave a stale entry.
-    this.syncDuplicateIndex();
     const validatedUrl = normalizeTabUrl(url);
     return this.duplicateDetector.findMatches(validatedUrl);
   }
@@ -130,6 +130,20 @@ export class TabManager {
 
   removeWorkspaceTabs(workspace) {
     workspace.tabs.forEach((tab) => this.duplicateDetector.removeTab(workspace.id, tab.id, tab.url));
+  }
+
+  /**
+   * Coordinates workspace deletion with duplicate-index cleanup. Keeping this
+   * operation here means a successful deletion cannot leave its tab URLs in
+   * the custom HashMap index.
+   */
+  deleteWorkspace(workspaceId, options) {
+    const result = this.workspaceManager.deleteWorkspace(workspaceId, options);
+    if (result.deleted) {
+      this.removeWorkspaceTabs(result.workspace);
+    }
+
+    return result;
   }
 
   updateTabUrl(tabId, url) {

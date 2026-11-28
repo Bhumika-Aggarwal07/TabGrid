@@ -60,6 +60,31 @@ test("uses the custom HashMap to find duplicates across workspaces", () => {
   });
 });
 
+test("performs duplicate lookups from the incrementally maintained index", () => {
+  class CountingDetector extends DuplicateDetector {
+    constructor() {
+      super();
+      this.rebuildCalls = 0;
+    }
+
+    rebuild(workspaces) {
+      this.rebuildCalls += 1;
+      super.rebuild(workspaces);
+    }
+  }
+
+  const workspaces = new WorkspaceManager({ idFactory: createIdFactory() });
+  const detector = new CountingDetector();
+  const tabs = new TabManager(workspaces, { idFactory: createIdFactory(), duplicateDetector: detector });
+  workspaces.createWorkspace("Project");
+  const tab = tabs.addTab({ title: "Docs", url: "https://example.com/docs" });
+
+  assert.equal(detector.rebuildCalls, 1);
+  assert.equal(tabs.getDuplicateMatches(tab.url).length, 1);
+  assert.equal(tabs.getDuplicateMatches(tab.url).length, 1);
+  assert.equal(detector.rebuildCalls, 1);
+});
+
 test("indexes new tabs and removes entries when a tab closes", () => {
   const { workspaces, tabs } = createManagers();
   workspaces.createWorkspace("Project");
@@ -93,13 +118,12 @@ test("allows multiple copies after the caller chooses Open Anyway", () => {
   assert.equal(detector.countDuplicateTabs(), 1);
 });
 
-test("does not keep stale entries after workspace tabs are removed", () => {
+test("removes every workspace tab from the index after workspace deletion", () => {
   const { workspaces, tabs } = createManagers();
   const workspace = workspaces.createWorkspace("Temporary");
   tabs.addTab({ title: "Temporary page", url: "https://example.com/temporary" });
 
-  tabs.removeWorkspaceTabs(workspace);
-  workspaces.deleteWorkspace(workspace.id, { confirmActiveWithTabs: true });
+  tabs.deleteWorkspace(workspace.id, { confirmActiveWithTabs: true });
 
   assert.deepEqual(tabs.getDuplicateMatches("https://example.com/temporary"), []);
 });
