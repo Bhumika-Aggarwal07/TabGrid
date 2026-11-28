@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10111a">
+    <meta name="description" content="TabFlow is an intelligent browser workspace manager.">
+    <title>TabFlow — Browser workspace manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="src/css/style.css">
+    <link rel="stylesheet" href="src/css/components.css">
+    <script src="src/js/app.js" defer></script>
+  </head>
+  <body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4V4.75Z"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 4h16l2 11v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4L4 4Z"/><path d="M2 15h5l2 3h6l2-3h5"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11Z"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-9"/><path d="M15 6h6v6"/></symbol>
+    </svg>
+
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#overview" aria-label="TabFlow home" data-page-link="overview">
+          <span class="brand-mark"><svg class="icon"><use href="#i-layers"/></svg></span>
+          <span class="brand-name">tabflow<span class="brand-period">.</span></span>
+        </a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="primary-nav" aria-label="Workspace pages">
+          <button class="nav-link is-active" type="button" data-page-link="overview" aria-current="page"><svg class="icon"><use href="#i-grid"/></svg><span>Overview</span></button>
+          <button class="nav-link" type="button" data-page-link="workspaces"><svg class="icon"><use href="#i-layers"/></svg><span>Workspaces</span><span class="nav-count" id="nav-workspace-count">03</span></button>
+          <button class="nav-link" type="button" data-page-link="recently-closed"><svg class="icon"><use href="#i-clock"/></svg><span>Recently Closed</span></button>
+          <button class="nav-link" type="button" data-page-link="saved-sessions"><svg class="icon"><use href="#i-bookmark"/></svg><span>Saved Sessions</span></button>
+        </nav>
+
+        <div class="sidebar-label sidebar-label-spaced">INSIGHTS</div>
+        <nav class="primary-nav" aria-label="Insights pages">
+          <button class="nav-link" type="button" data-page-link="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>Analytics</span></button>
+          <button class="nav-link" type="button" data-page-link="dsa-visualizer"><svg class="icon"><use href="#i-code"/></svg><span>DSA Visualizer</span><span class="nav-tag">SOON</span></button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-tip">
+            <span class="tip-icon"><svg class="icon"><use href="#i-spark"/></svg></span>
+            <p>Your tabs, in their <strong>right place.</strong></p>
+            <span class="tip-caption">A calmer way to browse.</span>
+          </div>
+          <div class="profile">
+            <span class="avatar">TF</span>
+            <span class="profile-copy"><strong>TabFlow user</strong><small>Personal workspace</small></span>
+            <span class="profile-status" aria-label="Active"></span>
+          </div>
+        </div>
+      </aside>
+
+      <button class="sidebar-scrim" type="button" aria-label="Close navigation" tabindex="-1"></button>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button class="icon-button mobile-menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+            <svg class="icon"><use href="#i-menu"/></svg>
+          </button>
+          <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
+          <div class="topbar-right">
+            <span class="topbar-date"><span class="status-dot"></span> Your browsing, in focus</span>
+            <span class="topbar-avatar" aria-label="TabFlow user">TF</span>
+          </div>
+        </header>
+
+        <div class="page-container">
+          <section class="page-view is-visible" id="page-overview" data-page="overview" aria-labelledby="overview-title">
+            <div class="page-heading overview-heading">
+              <div>
+                <p class="eyebrow">YOUR OVERVIEW <span class="eyebrow-dot"></span> YOUR BROWSER, IN FOCUS</p>
+                <h1 id="overview-title">A little more <span class="heading-accent">headspace.</span></h1>
+                <p class="page-subtitle">Everything you need, right where you left it.</p>
+              </div>
+              <button class="button button-primary" type="button" data-open-workspace-dialog>
+                <svg class="icon"><use href="#i-plus"/></svg><span>New workspace</span>
+              </button>
+            </div>
+
+            <div class="welcome-banner">
+              <div class="welcome-copy">
+                <span class="welcome-kicker"><svg class="icon"><use href="#i-spark"/></svg> YOUR BROWSER, REIMAGINED</span>
+                <h2>Make room for<br>what matters.</h2>
+                <p>Separate the rabbit holes from the big ideas.<br class="desktop-break"> Your browsing, beautifully organized.</p>
+                <button class="text-button" type="button" data-page-link="workspaces">Explore your workspaces <svg class="icon"><use href="#i-arrow"/></svg></button>
+              </div>
+              <div class="welcome-art" aria-hidden="true">
+                <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+                <div class="art-glow"></div>
+                <div class="floating-tab tab-back"><span class="mini-favicon favicon-blue">✦</span><span>design-notes.fig</span><i></i></div>
+                <div class="floating-tab tab-front"><span class="mini-favicon favicon-purple">a</span><span>Are.na — Inspiration</span><i></i></div>
+                <div class="art-window"><div class="window-top"><span></span><span></span><span></span><b>tabflow / studio</b></div><div class="window-content"><span class="window-sidebar"></span><span class="window-line line-long"></span><span class="window-line line-short"></span><span class="window-card"></span><span class="window-card card-second"></span></div></div>
+                <span class="art-sparkle sparkle-one">✳</span><span class="art-sparkle sparkle-two">✦</span>
+              </div>
+              <span class="banner-index">01 <span>/</span> 03</span>
+            </div>
+
+            <div class="section-header stats-heading"><div><p class="section-overline">YOUR BROWSER AT A GLANCE</p><h2 class="section-title">The big picture</h2></div><span class="demo-badge"><span></span> DEMO DATA</span></div>
+            <div class="stats-grid">
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-icon stat-violet"><svg class="icon"><use href="#i-globe"/></svg></span><span class="stat-trend"><svg class="icon"><use href="#i-trend"/></svg> 12%</span></div>
+                <p class="stat-label">Total tabs</p><div class="stat-value">24</div><p class="stat-foot">Across all workspaces</p>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-icon stat-blue"><svg class="icon"><use href="#i-layers"/></svg></span><span class="stat-meta">This browser</span></div>
+                <p class="stat-label">Workspaces</p><div class="stat-value" id="workspace-stat">03</div><p class="stat-foot">A place for every project</p>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-icon stat-amber"><svg class="icon"><use href="#i-search"/></svg></span><span class="stat-meta">Worth a look</span></div>
+                <p class="stat-label">Duplicate tabs</p><div class="stat-value">02</div><p class="stat-foot">Same page, open twice</p>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-icon stat-green"><svg class="icon"><use href="#i-bookmark"/></svg></span><span class="stat-meta">Ready when you are</span></div>
+                <p class="stat-label">Saved sessions</p><div class="stat-value">04</div><p class="stat-foot">Pick up where you left off</p>
+              </article>
+            </div>
+
+            <div class="dashboard-grid">
+              <section class="panel activity-panel" aria-labelledby="activity-title">
+                <div class="panel-heading"><div><p class="section-overline">THE LATEST</p><h2 class="section-title" id="activity-title">Recent activity</h2></div></div>
+                <div class="activity-list">
+                  <article class="activity-item"><span class="activity-icon activity-purple"><svg class="icon"><use href="#i-layers"/></svg></span><div class="activity-copy"><p><strong>Design Studio</strong> workspace created</p><span>Today, 10:42 AM</span></div><span class="activity-marker"></span></article>
+                  <article class="activity-item"><span class="activity-icon activity-blue"><svg class="icon"><use href="#i-bookmark"/></svg></span><div class="activity-copy"><p>Session <strong>Friday research</strong> saved</p><span>Yesterday, 4:18 PM</span></div><span class="activity-marker"></span></article>
+                  <article class="activity-item"><span class="activity-icon activity-green"><svg class="icon"><use href="#i-globe"/></svg></span><div class="activity-copy"><p><strong>6 tabs</strong> added to Reading list</p><span>Yesterday, 11:06 AM</span></div><span class="activity-marker"></span></article>
+                </div>
+                <p class="demo-note">Sample activity shown for preview</p>
+              </section>
+
+              <section class="panel workspace-panel" aria-labelledby="workspace-overview-title">
+                <div class="panel-heading"><div><p class="section-overline">STAY IN YOUR FLOW</p><h2 class="section-title" id="workspace-overview-title">Your workspaces</h2></div><button class="quiet-link" type="button" data-page-link="workspaces">See all <svg class="icon"><use href="#i-arrow"/></svg></button></div>
+                <div class="workspace-list" id="overview-workspace-list">
+                  <article class="workspace-row"><span class="workspace-monogram monogram-purple">DS</span><span class="workspace-row-copy"><strong>Design Studio</strong><small>Updated 12 min ago</small></span><span class="workspace-tab-count">08 <small>tabs</small></span><span class="workspace-dots"><svg class="icon"><use href="#i-more"/></svg></span></article>
+                  <article class="workspace-row"><span class="workspace-monogram monogram-blue">RL</span><span class="workspace-row-copy"><strong>Reading list</strong><small>Updated yesterday</small></span><span class="workspace-tab-count">11 <small>tabs</small></span><span class="workspace-dots"><svg class="icon"><use href="#i-more"/></svg></span></article>
+                  <article class="workspace-row"><span class="workspace-monogram monogram-orange">SP</span><span class="workspace-row-copy"><strong>Side project</strong><small>Updated May 17</small></span><span class="workspace-tab-count">05 <small>tabs</small></span><span class="workspace-dots"><svg class="icon"><use href="#i-more"/></svg></span></article>
+                </div>
+                <p class="demo-note">Sample workspaces shown for preview</p>
+              </section>
+            </div>
+            <footer class="page-footer"><span>Made for a more focused internet.</span><span>TabFlow <span class="footer-dot">●</span> Phase 1 preview</span></footer>
+          </section>
+
+          <section class="page-view" id="page-workspaces" data-page="workspaces" aria-labelledby="workspaces-title" hidden>
+            <div class="page-heading"><div><p class="eyebrow">YOUR ORGANIZED BROWSER</p><h1 id="workspaces-title">Workspaces</h1><p class="page-subtitle">Different headspaces for different things.</p></div><button class="button button-primary" type="button" data-open-workspace-dialog><svg class="icon"><use href="#i-plus"/></svg><span>New workspace</span></button></div>
+            <div class="workspace-intro"><span class="intro-icon"><svg class="icon"><use href="#i-spark"/></svg></span><span><strong>One browser. A few different worlds.</strong><small>Keep projects, research, and inspiration separate without losing your flow.</small></span><span class="demo-badge"><span></span> DEMO DATA</span></div>
+            <div class="workspace-card-grid" id="workspace-card-grid">
+              <article class="workspace-card workspace-card-purple"><div class="workspace-card-top"><span class="workspace-card-icon"><svg class="icon"><use href="#i-folder"/></svg></span><span class="card-menu-indicator" aria-hidden="true"><svg class="icon"><use href="#i-more"/></svg></span></div><div class="workspace-card-visual visual-purple"><span class="visual-shape shape-one"></span><span class="visual-shape shape-two"></span><span class="visual-window"><i></i><i></i><i></i><b></b><em></em></span></div><h2>Design Studio</h2><p>Inspiration, assets &amp; ongoing work</p><div class="workspace-card-footer"><span><strong>08</strong> tabs</span><span>Updated 12 min ago</span></div></article>
+              <article class="workspace-card workspace-card-blue"><div class="workspace-card-top"><span class="workspace-card-icon"><svg class="icon"><use href="#i-folder"/></svg></span><span class="card-menu-indicator" aria-hidden="true"><svg class="icon"><use href="#i-more"/></svg></span></div><div class="workspace-card-visual visual-blue"><span class="visual-shape shape-one"></span><span class="visual-shape shape-two"></span><span class="visual-book"><i></i><i></i><i></i><i></i></span></div><h2>Reading list</h2><p>Things to read, learn &amp; revisit</p><div class="workspace-card-footer"><span><strong>11</strong> tabs</span><span>Updated yesterday</span></div></article>
+              <article class="workspace-card workspace-card-orange"><div class="workspace-card-top"><span class="workspace-card-icon"><svg class="icon"><use href="#i-folder"/></svg></span><span class="card-menu-indicator" aria-hidden="true"><svg class="icon"><use href="#i-more"/></svg></span></div><div class="workspace-card-visual visual-orange"><span class="visual-shape shape-one"></span><span class="visual-shape shape-two"></span><span class="visual-code"><i></i><i></i><i></i><i></i><i></i></span></div><h2>Side project</h2><p>Building something on the side</p><div class="workspace-card-footer"><span><strong>05</strong> tabs</span><span>Updated May 17</span></div></article>
+            </div>
+            <p class="demo-note page-demo-note">Sample workspaces shown for preview. New workspaces are kept in this page until it is refreshed.</p>
+          </section>
+
+          <section class="page-view" id="page-recently-closed" data-page="recently-closed" aria-labelledby="recently-closed-title" hidden>
+            <div class="page-heading"><div><p class="eyebrow">NOT THE END OF THE STORY</p><h1 id="recently-closed-title">Recently closed</h1><p class="page-subtitle">Your recently closed tabs will find their way back here.</p></div></div>
+            <div class="empty-state-panel"><div class="empty-illustration empty-clock"><span class="empty-orbit"></span><span class="empty-circle"><svg class="icon"><use href="#i-clock"/></svg></span><span class="empty-spark spark-a">✦</span><span class="empty-spark spark-b">✳</span></div><span class="empty-kicker">A SOFT LANDING</span><h2>Nothing closed just yet.</h2><p>When you close a tab, it will be waiting here.<br>Because good finds deserve a second chance.</p><button class="button button-secondary" type="button" data-page-link="workspaces">Explore workspaces <svg class="icon"><use href="#i-arrow"/></svg></button></div>
+          </section>
+
+          <section class="page-view" id="page-saved-sessions" data-page="saved-sessions" aria-labelledby="saved-sessions-title" hidden>
+            <div class="page-heading"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h1 id="saved-sessions-title">Saved sessions</h1><p class="page-subtitle">Your browser, exactly as you remember it.</p></div></div>
+            <div class="empty-state-panel"><div class="empty-illustration empty-session"><span class="session-window"><i></i><i></i><i></i><b></b><em></em></span><span class="empty-bookmark"><svg class="icon"><use href="#i-bookmark"/></svg></span><span class="empty-spark spark-a">✦</span><span class="empty-spark spark-b">✳</span></div><span class="empty-kicker">READY WHEN YOU ARE</span><h2>Your next chapter starts here.</h2><p>Saved browser sessions will show up here,<br>ready to bring your tabs back in one go.</p><button class="button button-secondary" type="button" data-page-link="overview">Back to overview <svg class="icon"><use href="#i-arrow"/></svg></button></div>
+          </section>
+
+          <section class="page-view" id="page-analytics" data-page="analytics" aria-labelledby="analytics-title" hidden>
+            <div class="page-heading"><div><p class="eyebrow">A LITTLE PERSPECTIVE</p><h1 id="analytics-title">Analytics</h1><p class="page-subtitle">A clearer picture of how you browse.</p></div><span class="demo-badge"><span></span> SAMPLE PREVIEW</span></div>
+            <div class="analytics-summary">
+              <article class="analytics-stat"><span class="analytics-stat-label">Tabs organized</span><strong>128</strong><span class="analytics-stat-foot">Across all workspaces</span><span class="mini-bars bars-purple"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></article>
+              <article class="analytics-stat"><span class="analytics-stat-label">Most active workspace</span><strong class="analytics-name">Design Studio</strong><span class="analytics-stat-foot">32 tabs this month</span><span class="mini-bars bars-blue"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></article>
+              <article class="analytics-stat"><span class="analytics-stat-label">Duplicates spotted</span><strong>14</strong><span class="analytics-stat-foot">Potential repeats</span><span class="mini-bars bars-green"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></article>
+            </div>
+            <div class="analytics-grid">
+              <section class="panel chart-panel"><div class="panel-heading"><div><p class="section-overline">LAST 7 DAYS</p><h2 class="section-title">Browsing activity</h2></div><span class="chart-legend"><i></i> Tabs organized</span></div><div class="chart-area" aria-label="Sample chart showing activity over seven days"><div class="chart-y-labels"><span>40</span><span>30</span><span>20</span><span>10</span><span>0</span></div><div class="chart-plot"><div class="chart-grid-lines"><i></i><i></i><i></i><i></i><i></i></div><svg class="chart-line" viewBox="0 0 620 180" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#9582ff" stop-opacity=".28"/><stop offset="100%" stop-color="#9582ff" stop-opacity="0"/></linearGradient></defs><path class="chart-fill" d="M0 136 C45 130 48 110 100 118 S165 133 205 92 S260 84 310 96 S370 110 410 62 S465 72 515 42 S570 60 620 20 V180 H0Z"/><path class="chart-stroke" d="M0 136 C45 130 48 110 100 118 S165 133 205 92 S260 84 310 96 S370 110 410 62 S465 72 515 42 S570 60 620 20"/></svg><div class="chart-x-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></div></div><p class="demo-note">Illustrative sample data</p></section>
+              <section class="panel breakdown-panel"><div class="panel-heading"><div><p class="section-overline">WHERE YOU SPEND TIME</p><h2 class="section-title">Workspace mix</h2></div></div><div class="donut-wrap"><div class="donut-chart"><div class="donut-center"><strong>128</strong><span>tabs</span></div></div><div class="donut-legend"><span><i class="legend-purple"></i>Design Studio <strong>42%</strong></span><span><i class="legend-blue"></i>Reading list <strong>34%</strong></span><span><i class="legend-orange"></i>Side project <strong>24%</strong></span></div></div><p class="demo-note">Illustrative sample data</p></section>
+            </div>
+          </section>
+
+          <section class="page-view" id="page-dsa-visualizer" data-page="dsa-visualizer" aria-labelledby="dsa-title" hidden>
+            <div class="page-heading"><div><p class="eyebrow">THE IDEAS UNDER THE HOOD</p><h1 id="dsa-title">DSA Visualizer</h1><p class="page-subtitle">A peek at the data structures that will power TabFlow.</p></div><span class="coming-soon-badge"><span></span> IN THE WORKS</span></div>
+            <div class="dsa-intro"><span class="dsa-intro-icon"><svg class="icon"><use href="#i-code"/></svg></span><div><strong>Thoughtful by design.</strong><p>TabFlow is being built around simple, purpose-built data structures. Explore the concepts behind them here.</p></div></div>
+            <div class="dsa-card-grid">
+              <article class="dsa-card hashmap-card"><div class="dsa-card-head"><span class="dsa-card-icon"><svg class="icon"><use href="#i-grid"/></svg></span><span class="coming-soon-badge">COMING SOON</span></div><p class="section-overline">LOOKUP, MADE CLEVER</p><h2>HashMap Visualizer</h2><p class="dsa-description">See how a custom HashMap could group URLs, spot duplicates, and make finding a tab feel instant.</p><div class="hashmap-preview" aria-hidden="true"><div class="hash-row"><span>hash(url)</span><span class="hash-arrow">→</span><span class="hash-slot">bucket 02</span><span class="hash-value">tab A</span></div><div class="hash-row"><span>hash(url)</span><span class="hash-arrow">→</span><span class="hash-slot">bucket 02</span><span class="hash-value hash-match">tab B <i>same URL</i></span></div><div class="hash-row hash-empty"><span>hash(url)</span><span class="hash-arrow">→</span><span class="hash-slot">bucket 03</span><span class="hash-value">empty</span></div></div><span class="dsa-footnote"><svg class="icon"><use href="#i-spark"/></svg> The custom data structure comes in a later phase.</span></article>
+              <article class="dsa-card stack-card"><div class="dsa-card-head"><span class="dsa-card-icon"><svg class="icon"><use href="#i-layers"/></svg></span><span class="coming-soon-badge">COMING SOON</span></div><p class="section-overline">LAST IN, FIRST BACK</p><h2>Stack Visualizer</h2><p class="dsa-description">Explore how a stack can keep recently closed tabs close by, ready to return to your flow.</p><div class="stack-preview" aria-hidden="true"><div class="stack-label">TOP <span>← most recent</span></div><div class="stack-item stack-top"><i></i>docs.project.dev <b>just now</b></div><div class="stack-item stack-middle"><i></i>inspiration.board <b>12 min</b></div><div class="stack-item stack-bottom"><i></i>notes.workspace <b>1 hr</b></div><div class="stack-base"></div></div><span class="dsa-footnote"><svg class="icon"><use href="#i-spark"/></svg> The custom data structure comes in a later phase.</span></article>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="workspace-dialog" id="workspace-dialog" aria-labelledby="dialog-title">
+      <form method="dialog" class="dialog-close-form"><button class="icon-button dialog-close" value="cancel" aria-label="Close dialog"><svg class="icon"><use href="#i-x"/></svg></button></form>
+      <div class="dialog-icon"><svg class="icon"><use href="#i-layers"/></svg></div>
+      <p class="eyebrow">MAKE A LITTLE SPACE</p>
+      <h2 id="dialog-title">Create a workspace</h2>
+      <p class="dialog-copy">Give this corner of your browser a name.</p>
+      <form id="workspace-form">
+        <label class="field-label" for="workspace-name">Workspace name</label>
+        <input class="text-input" id="workspace-name" name="workspaceName" type="text" maxlength="40" placeholder="e.g. Weekend reading" required autocomplete="off">
+        <p class="field-hint">You can organize tabs here in a later phase.</p>
+        <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-workspace-dialog>Cancel</button><button class="button button-primary" type="submit">Create workspace <svg class="icon"><use href="#i-arrow"/></svg></button></div>
+      </form>
+    </dialog>
+    <div class="sr-only" id="live-announcement" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
