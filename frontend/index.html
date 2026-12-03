@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10111a">
+    <meta name="description" content="TabFlow is a browser workspace manager powered by custom data structures.">
+    <title>TabGrid</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
+    </svg>
+
+    <main class="workspace-app">
+      <header class="app-header">
+        <a class="brand" href="#workspace-main" aria-label="TabFlow workspace">
+          <span class="brand-mark"><svg class="icon"><use href="#i-layers"/></svg></span>
+          <span class="brand-name">tabgrid<span>.</span></span>
+        </a>
+        <div class="app-header-actions">
+          <span class="storage-status" id="storage-status" role="status"><span class="storage-status-dot"></span><span id="storage-status-label">Saving locally</span></span>
+          <button class="storage-recovery-button" id="storage-recovery-button" type="button" hidden>Reset saved data</button>
+          <button class="button button-quiet" id="open-dsa-dialog" type="button"><svg class="icon"><use href="#i-code"/></svg>DSA visualization</button>
+        </div>
+      </header>
+
+      <section class="workspace-switcher-section" aria-label="Workspace selection">
+        <div class="workspace-switcher" id="workspace-switcher" role="tablist" aria-label="Your workspaces"></div>
+        <button class="workspace-add-button" type="button" data-open-workspace-dialog aria-label="Create workspace"><svg class="icon"><use href="#i-plus"/></svg><span>New workspace</span></button>
+      </section>
+
+      <section class="workspace-main" id="workspace-main" aria-live="polite">
+        <div class="workspace-main-heading">
+          <div>
+            <p class="eyebrow">ACTIVE WORKSPACE</p>
+            <h1 id="active-workspace-title">Your workspace</h1>
+            <p class="workspace-summary" id="active-workspace-summary">Choose a workspace to organize its tabs.</p>
+          </div>
+          <div class="workspace-actions">
+            <button class="button button-secondary" id="rename-active-workspace" type="button">Rename</button>
+            <button class="button button-danger" id="delete-active-workspace" type="button">Delete</button>
+          </div>
+        </div>
+
+        <div class="primary-actions">
+          <button class="button button-secondary" id="close-selected-tab" type="button">Close selected</button>
+          <div class="recent-control">
+            <button class="button button-secondary" id="recently-closed-toggle" type="button" aria-expanded="false" aria-controls="recently-closed-popover"><svg class="icon"><use href="#i-clock"/></svg>Recently closed <span class="action-count" id="recently-closed-count">0</span></button>
+            <section class="recently-closed-popover" id="recently-closed-popover" aria-label="Most recently closed tab" hidden></section>
+          </div>
+        </div>
+
+        <section class="reminder-panel" id="reminder-panel" aria-live="polite"></section>
+
+        <section class="active-workspace-panel" id="active-workspace-panel"></section>
+      </section>
+    </main>
+
+    <dialog class="workspace-dialog" id="workspace-dialog" aria-labelledby="dialog-title">
+      <form method="dialog" class="dialog-close-form"><button class="icon-button dialog-close" value="cancel" aria-label="Close dialog"><svg class="icon"><use href="#i-x"/></svg></button></form>
+      <p class="eyebrow">NEW WORKSPACE</p>
+      <h2 id="dialog-title">Create a workspace</h2>
+      <p class="dialog-copy">Give this group of tabs a clear name.</p>
+      <form id="workspace-form">
+        <label class="field-label" for="workspace-name">Workspace name</label>
+        <input class="text-input" id="workspace-name" name="workspaceName" type="text" maxlength="40" placeholder="e.g. Project research" required autocomplete="off">
+        <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-workspace-dialog>Cancel</button><button class="button button-primary" type="submit">Create workspace</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="workspace-dialog" id="reminder-dialog" aria-labelledby="reminder-dialog-title">
+      <button class="icon-button dialog-close" type="button" data-close-reminder-dialog aria-label="Close reminder dialog"><svg class="icon"><use href="#i-x"/></svg></button>
+      <p class="eyebrow">DEADLINE REMINDER</p><h2 id="reminder-dialog-title">Set reminder</h2>
+      <p class="dialog-copy" id="reminder-tab-label"></p>
+      <form id="reminder-form">
+        <label class="field-label" for="reminder-title">Reminder title</label>
+        <input class="text-input" id="reminder-title" name="reminderTitle" type="text" maxlength="80" required>
+        <label class="field-label" for="reminder-deadline">Deadline</label>
+        <input class="text-input" id="reminder-deadline" name="reminderDeadline" type="datetime-local" required>
+        <p class="tab-form-message" id="reminder-form-message"></p>
+        <div class="dialog-actions"><button class="button button-danger" id="cancel-reminder" type="button" hidden>Cancel reminder</button><button class="button button-secondary" type="button" data-close-reminder-dialog>Cancel</button><button class="button button-primary" type="submit">Save reminder</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="workspace-dialog duplicate-dialog" id="duplicate-dialog" aria-labelledby="duplicate-dialog-title">
+      <button class="icon-button dialog-close" type="button" data-duplicate-action="cancel" aria-label="Close duplicate warning"><svg class="icon"><use href="#i-x"/></svg></button>
+      <p class="eyebrow">DUPLICATE URL DETECTED</p>
+      <h2 id="duplicate-dialog-title">This page is already open in TabFlow.</h2>
+      <p class="dialog-copy">You can switch to the matching tab or intentionally keep another copy open.</p>
+      <div class="duplicate-details">
+        <span>Existing tab</span><strong id="duplicate-tab-title"></strong>
+        <span>Workspace</span><strong id="duplicate-workspace-name"></strong>
+        <span>URL</span><a id="duplicate-existing-url" target="_blank" rel="noreferrer"></a>
+        <small id="duplicate-match-count"></small>
+      </div>
+      <div class="dialog-actions duplicate-actions"><button class="button button-secondary" type="button" data-duplicate-action="cancel">Cancel</button><button class="button button-secondary" type="button" data-duplicate-action="switch">Switch to existing</button><button class="button button-primary" type="button" data-duplicate-action="open-anyway">Open anyway</button></div>
+    </dialog>
+
+    <dialog class="dsa-dialog" id="dsa-dialog" aria-labelledby="dsa-title">
+      <button class="icon-button dialog-close" type="button" data-close-dsa-dialog aria-label="Close DSA visualization"><svg class="icon"><use href="#i-x"/></svg></button>
+      <div class="dsa-dialog-heading"><div><p class="eyebrow">LIVE CUSTOM DATA STRUCTURES</p><h2 id="dsa-title">DSA visualization</h2><p>These controls operate on the real custom HashMap and Stack classes used by TabFlow.</p></div></div>
+      <div class="dsa-visualizer-layout">
+        <section class="dsa-interactive-card" aria-labelledby="hashmap-visualizer-title">
+          <p class="section-overline">CUSTOM HASHMAP</p><h3 id="hashmap-visualizer-title">Live duplicate URL index</h3><p class="dsa-description">This is TabFlow’s actual global normalized-URL index. Each value lists the workspace and tab records stored for that URL.</p>
+          <p class="live-dsa-context" id="live-dsa-context">Active workspace: none. The duplicate index is global.</p>
+          <form class="live-hash-lookup" id="live-hash-lookup-form">
+            <input class="text-input" id="live-hash-url" name="liveHashUrl" type="url" placeholder="Paste an HTTP(S) URL to inspect its bucket" aria-label="URL to inspect in the duplicate HashMap" autocomplete="off">
+            <button class="button button-secondary" type="submit">Inspect URL</button>
+          </form>
+          <div class="visualizer-metrics"><span>URL keys <strong id="live-hashmap-entry-count">0</strong></span><span>Buckets <strong id="live-hashmap-bucket-count">0</strong></span></div>
+          <div class="hash-process" id="live-hashmap-process">Add a tab, then inspect its normalized URL and bucket.</div>
+          <div class="hashmap-bucket-grid live-hashmap-bucket-grid" id="live-hashmap-bucket-grid" aria-live="polite"></div>
+        </section>
+        <section class="dsa-interactive-card" aria-labelledby="stack-visualizer-title">
+          <p class="section-overline">CUSTOM STACK</p><h3 id="stack-visualizer-title">Live recently closed Stack</h3><p class="dsa-description">Closing a tab pushes its real record here. Restore removes only the top record, preserving LIFO order.</p>
+          <div class="visualizer-metrics"><span>Items <strong id="live-stack-size">0</strong></span><span>TOP <strong id="live-stack-top">Empty</strong></span></div>
+          <div class="stack-visual live-stack-visual" id="live-stack-visual" aria-live="polite"></div>
+        </section>
+        <section class="dsa-interactive-card heap-visualizer-card" aria-labelledby="heap-visualizer-title">
+          <p class="section-overline">CUSTOM MIN HEAP</p><h3 id="heap-visualizer-title">Live deadline reminder heap</h3><p class="dsa-description">The root is always the earliest pending deadline. Tree positions come directly from the internal heap array.</p>
+          <div class="visualizer-metrics"><span>Pending <strong id="live-heap-size">0</strong></span><span>Root <strong id="live-heap-root">Empty</strong></span></div>
+          <div class="heap-tree" id="live-heap-tree" aria-live="polite"></div>
+          <div class="heap-array" id="live-heap-array" aria-label="Min Heap array representation"></div>
+        </section>
+      </div>
+    </dialog>
+
+    <div class="sr-only" id="live-announcement" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
